@@ -2,4 +2,20 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- CDMX Eco High-Contrast Palette -->
+    <color name="eco_green_primary">#006C4C</color>
+    <color name="eco_green_dark">#004D35</color>
+    <color name="eco_green_container">#E0F7ED</color>
+    <color name="eco_green_on_container">#002114</color>
+
+    <color name="eco_amber">#D97706</color>
+    <color name="eco_amber_light">#FEF3C7</color>
+
+    <color name="gray_bg">#F4F6F5</color>
+    <color name="card_border">#E5E7EB</color>
+
+    <color name="text_primary">#111827</color>
+    <color name="text_secondary">#4B5563</color>
+    <color name="text_muted">#6B7280</color>
 </resources>
