@@ -89,6 +89,25 @@ class PostRepositoryTest {
         repository.deletePost(unrelatedPost.id, unrelatedOrganizer)
     }
 
+    @Test
+    fun userCanCancelParticipationAndPostDisappearsFromTheirList() {
+        val repository = PostRepository.getInstance()
+        val organizer = newUser()
+        val participant = newUser()
+        val post = createPost(organizer)
+
+        assertTrue(repository.toggleParticipation(post.id, participant.id) is Resource.Success)
+
+        val result = repository.cancelParticipation(post.id, participant.id)
+
+        assertTrue(result is Resource.Success)
+        assertFalse(participant.id in repository.getPostById(post.id)?.participantIds.orEmpty())
+        assertFalse(post.id in repository.getPostsForUser(participant.id).map { it.id })
+        assertTrue(post.id in repository.getPostsForUser(organizer.id).map { it.id })
+
+        repository.deletePost(post.id, organizer)
+    }
+
     private fun createPost(organizer: User) =
         (PostRepository.getInstance().createPost(
             "Title",

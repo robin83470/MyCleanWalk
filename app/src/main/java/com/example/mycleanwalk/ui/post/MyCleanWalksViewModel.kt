@@ -30,4 +30,10 @@ class MyCleanWalksViewModel(
             ?: return Resource.Error("Vous devez être connecté pour supprimer une Clean Walk.")
         return postRepository.deletePost(postId, currentUser)
     }
+
+    fun cancelParticipation(postId: String): Resource<CleanWalkPost> {
+        val currentUser = authRepository.getCurrentUser()
+            ?: return Resource.Error("Vous devez être connecté pour annuler votre participation.")
+        return postRepository.cancelParticipation(postId, currentUser.id)
+    }
 }

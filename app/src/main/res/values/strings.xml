@@ -54,4 +54,5 @@
     <string name="post_updated">Clean Walk actualizada con éxito.</string>
     <string name="post_not_editable">No puedes modificar esta Clean Walk.</string>
     <string name="participants_short_format">👥 %1$d participantes</string>
+    <string name="attendance_cancelled">Has cancelado tu asistencia a esta Clean Walk.</string>
 </resources>

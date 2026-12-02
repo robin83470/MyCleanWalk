@@ -157,6 +157,25 @@ class PostRepository private constructor() {
         return Resource.Success(updatedPost)
     }
 
+    fun cancelParticipation(postId: String, userId: String): Resource<CleanWalkPost> {
+        val index = postsList.indexOfFirst { it.id == postId }
+        if (index == -1) {
+            return Resource.Error("Publicación no encontrada.")
+        }
+
+        val post = postsList[index]
+        if (userId !in post.participantIds) {
+            return Resource.Error("No estás inscrito en esta Clean Walk.")
+        }
+
+        val updatedPost = post.copy(
+            participantIds = post.participantIds.filterNot { it == userId }
+        )
+        postsList[index] = updatedPost
+        _postsLiveData.value = postsList.toList()
+        return Resource.Success(updatedPost)
+    }
+
     companion object {
         @Volatile
         private var INSTANCE: PostRepository? = null

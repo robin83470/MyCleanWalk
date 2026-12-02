@@ -54,7 +54,9 @@ class PostAdapter(
                 R.string.participants_format
             }
             binding.participantsCountTextView.text = context.getString(participantsText, participantCount)
-            binding.joinButton.visibility = if (isMyCleanWalksList) View.GONE else View.VISIBLE
+            val showCancelParticipation = isMyCleanWalksList && isParticipating && !isOwnedByCurrentUser
+            binding.joinButton.visibility =
+                if (!isMyCleanWalksList || showCancelParticipation) View.VISIBLE else View.GONE
             binding.editButton.visibility =
                 if (isMyCleanWalksList && isOwnedByCurrentUser) View.VISIBLE else View.GONE
             binding.deleteButton.visibility =

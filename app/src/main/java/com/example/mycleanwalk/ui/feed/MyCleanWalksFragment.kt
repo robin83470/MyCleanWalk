@@ -49,7 +49,21 @@ class MyCleanWalksFragment : Fragment() {
                     }
                 )
             },
-            onJoinClick = {},
+            onJoinClick = { post ->
+                when (val result = myCleanWalksViewModel.cancelParticipation(post.id)) {
+                    is Resource.Success -> Toast.makeText(
+                        requireContext(),
+                        getString(R.string.attendance_cancelled),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    is Resource.Error -> Toast.makeText(
+                        requireContext(),
+                        result.message,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    Resource.Loading -> Unit
+                }
+            },
             isMyCleanWalksList = true,
             onEditClick = { post ->
                 findNavController().navigate(
