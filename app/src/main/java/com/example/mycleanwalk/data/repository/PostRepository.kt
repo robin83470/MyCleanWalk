@@ -56,6 +56,12 @@ class PostRepository private constructor() {
         return postsList.find { it.id == postId }
     }
 
+    fun getPostsForUser(userId: String): List<CleanWalkPost> {
+        return postsList.filter {
+            it.organizerId == userId || userId in it.participantIds
+        }
+    }
+
     fun createPost(
         title: String,
         description: String,

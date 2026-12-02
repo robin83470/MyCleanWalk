@@ -43,11 +43,14 @@ class MyCleanWalksFragment : Fragment() {
             onItemClick = { post ->
                 findNavController().navigate(
                     R.id.action_myCleanWalksFragment_to_postDetailFragment,
-                    Bundle().apply { putString("postId", post.id) }
+                    Bundle().apply {
+                        putString("postId", post.id)
+                        putBoolean("readOnly", true)
+                    }
                 )
             },
             onJoinClick = {},
-            isManagingOwnPosts = true,
+            isMyCleanWalksList = true,
             onEditClick = { post ->
                 findNavController().navigate(
                     R.id.action_myCleanWalksFragment_to_createPostFragment,

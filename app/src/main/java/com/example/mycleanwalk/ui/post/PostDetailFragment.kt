@@ -42,11 +42,15 @@ class PostDetailFragment : Fragment() {
         currentPost = postViewModel.getPostDetails(postId)
         bindPostData(currentPost)
 
-        binding.detailJoinButton.setOnClickListener {
-            val updated = postViewModel.toggleParticipation(postId)
-            if (updated != null) {
-                currentPost = updated
-                bindPostData(updated)
+        if (arguments?.getBoolean("readOnly") == true) {
+            binding.detailJoinButton.visibility = View.GONE
+        } else {
+            binding.detailJoinButton.setOnClickListener {
+                val updated = postViewModel.toggleParticipation(postId)
+                if (updated != null) {
+                    currentPost = updated
+                    bindPostData(updated)
+                }
             }
         }
     }

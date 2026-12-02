@@ -65,6 +65,30 @@ class PostRepositoryTest {
         repository.deletePost(post.id, organizer)
     }
 
+    @Test
+    fun getPostsForUserIncludesCreatedAndJoinedPostsOnly() {
+        val repository = PostRepository.getInstance()
+        val user = newUser()
+        val otherOrganizer = newUser()
+        val unrelatedOrganizer = newUser()
+        val createdPost = createPost(user)
+        val joinedPost = createPost(otherOrganizer)
+        val unrelatedPost = createPost(unrelatedOrganizer)
+
+        assertTrue(repository.toggleParticipation(joinedPost.id, user.id) is Resource.Success)
+
+        val userPosts = repository.getPostsForUser(user.id)
+        val userPostIds = userPosts.map { it.id }.toSet()
+
+        assertTrue(createdPost.id in userPostIds)
+        assertTrue(joinedPost.id in userPostIds)
+        assertFalse(unrelatedPost.id in userPostIds)
+
+        repository.deletePost(createdPost.id, user)
+        repository.deletePost(joinedPost.id, otherOrganizer)
+        repository.deletePost(unrelatedPost.id, unrelatedOrganizer)
+    }
+
     private fun createPost(organizer: User) =
         (PostRepository.getInstance().createPost(
             "Title",

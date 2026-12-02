@@ -15,7 +15,7 @@ class PostAdapter(
     private val currentUserId: String?,
     private val onItemClick: (CleanWalkPost) -> Unit,
     private val onJoinClick: (CleanWalkPost) -> Unit,
-    private val isManagingOwnPosts: Boolean = false,
+    private val isMyCleanWalksList: Boolean = false,
     private val onEditClick: (CleanWalkPost) -> Unit = {},
     private val onDeleteClick: (CleanWalkPost) -> Unit = {}
 ) : ListAdapter<CleanWalkPost, PostAdapter.PostViewHolder>(PostDiffCallback()) {
@@ -46,16 +46,19 @@ class PostAdapter(
             binding.dateTextView.text = context.getString(R.string.date_format, post.date)
 
             val isParticipating = currentUserId != null && post.participantIds.contains(currentUserId)
+            val isOwnedByCurrentUser = currentUserId != null && post.organizerId == currentUserId
             val participantCount = post.participantIds.size
-            val participantsText = if (isManagingOwnPosts) {
+            val participantsText = if (isMyCleanWalksList) {
                 R.string.participants_short_format
             } else {
                 R.string.participants_format
             }
             binding.participantsCountTextView.text = context.getString(participantsText, participantCount)
-            binding.joinButton.visibility = if (isManagingOwnPosts) View.GONE else View.VISIBLE
-            binding.editButton.visibility = if (isManagingOwnPosts) View.VISIBLE else View.GONE
-            binding.deleteButton.visibility = if (isManagingOwnPosts) View.VISIBLE else View.GONE
+            binding.joinButton.visibility = if (isMyCleanWalksList) View.GONE else View.VISIBLE
+            binding.editButton.visibility =
+                if (isMyCleanWalksList && isOwnedByCurrentUser) View.VISIBLE else View.GONE
+            binding.deleteButton.visibility =
+                if (isMyCleanWalksList && isOwnedByCurrentUser) View.VISIBLE else View.GONE
 
             if (isParticipating) {
                 binding.joinButton.text = context.getString(R.string.leave)

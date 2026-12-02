@@ -19,7 +19,7 @@ class MyCleanWalksViewModel(
 
     init {
         _posts.addSource(postRepository.postsLiveData) { allPosts ->
-            _posts.value = allPosts.filter { it.organizerId == organizerId }
+            _posts.value = organizerId?.let(postRepository::getPostsForUser).orEmpty()
         }
     }
 
