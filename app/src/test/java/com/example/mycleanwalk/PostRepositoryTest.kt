@@ -18,6 +18,43 @@ class PostRepositoryTest {
     val instantTaskExecutorRule = InstantTaskExecutorRule()
 
     @Test
+    fun createPostTrimsFieldsAndAddsOrganizerAsParticipant() {
+        val repository = PostRepository.getInstance()
+        val organizer = newUser()
+
+        val result = repository.createPost(
+            "  Cleanup  ",
+            "  Bring gloves  ",
+            "  Chapultepec  ",
+            "  Saturday  ",
+            organizer
+        )
+
+        assertTrue(result is Resource.Success)
+        val post = (result as Resource.Success).data
+        assertEquals("Cleanup", post.title)
+        assertEquals("Bring gloves", post.description)
+        assertEquals("Chapultepec", post.locationName)
+        assertEquals("Saturday", post.date)
+        assertEquals(organizer.id, post.organizerId)
+        assertTrue(organizer.id in post.participantIds)
+
+        repository.deletePost(post.id, organizer)
+    }
+
+    @Test
+    fun createPostRejectsBlankRequiredFields() {
+        val repository = PostRepository.getInstance()
+        val organizer = newUser()
+
+        assertTrue(repository.createPost("", "Description", "Location", "Date", organizer) is Resource.Error)
+        assertTrue(repository.createPost("Title", " ", "Location", "Date", organizer) is Resource.Error)
+        assertTrue(repository.createPost("Title", "Description", "", "Date", organizer) is Resource.Error)
+        assertTrue(repository.createPost("Title", "Description", "Location", " ", organizer) is Resource.Error)
+        assertTrue(repository.getPostsForUser(organizer.id).isEmpty())
+    }
+
+    @Test
     fun organizerCanUpdateAndDeleteOwnPost() {
         val repository = PostRepository.getInstance()
         val organizer = newUser()
@@ -104,6 +141,24 @@ class PostRepositoryTest {
         assertFalse(participant.id in repository.getPostById(post.id)?.participantIds.orEmpty())
         assertFalse(post.id in repository.getPostsForUser(participant.id).map { it.id })
         assertTrue(post.id in repository.getPostsForUser(organizer.id).map { it.id })
+
+        repository.deletePost(post.id, organizer)
+    }
+
+    @Test
+    fun toggleParticipationJoinsAndLeavesPost() {
+        val repository = PostRepository.getInstance()
+        val organizer = newUser()
+        val participant = newUser()
+        val post = createPost(organizer)
+
+        val joined = repository.toggleParticipation(post.id, participant.id)
+        assertTrue(joined is Resource.Success)
+        assertTrue(participant.id in (joined as Resource.Success).data.participantIds)
+
+        val left = repository.toggleParticipation(post.id, participant.id)
+        assertTrue(left is Resource.Success)
+        assertFalse(participant.id in (left as Resource.Success).data.participantIds)
 
         repository.deletePost(post.id, organizer)
     }
