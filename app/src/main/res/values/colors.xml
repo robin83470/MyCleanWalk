@@ -18,4 +18,5 @@
     <color name="text_primary">#111827</color>
     <color name="text_secondary">#4B5563</color>
     <color name="text_muted">#6B7280</color>
+    <color name="error">#B3261E</color>
 </resources>

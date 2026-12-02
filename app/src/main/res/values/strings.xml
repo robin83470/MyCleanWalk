@@ -40,4 +40,18 @@
     <string name="account_created">¡Cuenta creada con éxito!</string>
     <string name="post_published">¡Clean Walk publicada con éxito!</string>
     <string name="fill_all_fields">Por favor completa todos los campos.</string>
+    <string name="my_clean_walks">Mis Clean Walks</string>
+    <string name="empty_my_clean_walks">Aún no has organizado ninguna Clean Walk.</string>
+    <string name="edit_clean_walk">Editar Clean Walk</string>
+    <string name="save_changes">Guardar cambios</string>
+    <string name="edit">Editar</string>
+    <string name="delete">Eliminar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="back">Volver</string>
+    <string name="delete_clean_walk_title">Eliminar Clean Walk</string>
+    <string name="delete_clean_walk_confirmation">¿Seguro que quieres eliminar esta Clean Walk?</string>
+    <string name="post_deleted">Clean Walk eliminada.</string>
+    <string name="post_updated">Clean Walk actualizada con éxito.</string>
+    <string name="post_not_editable">No puedes modificar esta Clean Walk.</string>
+    <string name="participants_short_format">👥 %1$d participantes</string>
 </resources>

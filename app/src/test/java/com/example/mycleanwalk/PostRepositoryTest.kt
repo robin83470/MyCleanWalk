@@ -1,0 +1,82 @@
+package com.example.mycleanwalk
+
+import com.example.mycleanwalk.data.model.Resource
+import com.example.mycleanwalk.data.model.User
+import com.example.mycleanwalk.data.repository.PostRepository
+import java.util.UUID
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class PostRepositoryTest {
+
+    @get:Rule
+    val instantTaskExecutorRule = InstantTaskExecutorRule()
+
+    @Test
+    fun organizerCanUpdateAndDeleteOwnPost() {
+        val repository = PostRepository.getInstance()
+        val organizer = newUser()
+        val post = createPost(organizer)
+
+        val updateResult = repository.updatePost(
+            post.id,
+            "Updated title",
+            "Updated description",
+            "Updated location",
+            "Updated date",
+            organizer
+        )
+
+        assertTrue(updateResult is Resource.Success)
+        assertEquals("Updated title", repository.getPostById(post.id)?.title)
+
+        val deleteResult = repository.deletePost(post.id, organizer)
+        assertTrue(deleteResult is Resource.Success)
+        assertNull(repository.getPostById(post.id))
+    }
+
+    @Test
+    fun anotherUserCannotUpdateOrDeletePost() {
+        val repository = PostRepository.getInstance()
+        val organizer = newUser()
+        val otherUser = newUser()
+        val post = createPost(organizer)
+
+        val updateResult = repository.updatePost(
+            post.id,
+            "Unauthorized title",
+            "Description",
+            "Location",
+            "Date",
+            otherUser
+        )
+        val deleteResult = repository.deletePost(post.id, otherUser)
+
+        assertTrue(updateResult is Resource.Error)
+        assertTrue(deleteResult is Resource.Error)
+        assertFalse(repository.getPostById(post.id)?.title == "Unauthorized title")
+        assertEquals(post, repository.getPostById(post.id))
+
+        repository.deletePost(post.id, organizer)
+    }
+
+    private fun createPost(organizer: User) =
+        (PostRepository.getInstance().createPost(
+            "Title",
+            "Description",
+            "Location",
+            "Date",
+            organizer
+        ) as Resource.Success).data
+
+    private fun newUser() = User(
+        id = UUID.randomUUID().toString(),
+        name = "Test organizer",
+        email = "${UUID.randomUUID()}@example.test"
+    )
+}

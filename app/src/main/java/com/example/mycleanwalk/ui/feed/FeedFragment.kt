@@ -66,6 +66,10 @@ class FeedFragment : Fragment() {
             findNavController().navigate(R.id.action_feedFragment_to_createPostFragment)
         }
 
+        binding.myCleanWalksButton.setOnClickListener {
+            findNavController().navigate(R.id.action_feedFragment_to_myCleanWalksFragment)
+        }
+
         binding.logoutImageView.setOnClickListener {
             feedViewModel.logout()
             findNavController().navigate(R.id.action_feedFragment_to_loginFragment)

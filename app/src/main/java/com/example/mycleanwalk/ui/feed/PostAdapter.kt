@@ -1,6 +1,7 @@
 package com.example.mycleanwalk.ui.feed
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
@@ -13,7 +14,10 @@ import com.example.mycleanwalk.databinding.ItemCleanWalkPostBinding
 class PostAdapter(
     private val currentUserId: String?,
     private val onItemClick: (CleanWalkPost) -> Unit,
-    private val onJoinClick: (CleanWalkPost) -> Unit
+    private val onJoinClick: (CleanWalkPost) -> Unit,
+    private val isManagingOwnPosts: Boolean = false,
+    private val onEditClick: (CleanWalkPost) -> Unit = {},
+    private val onDeleteClick: (CleanWalkPost) -> Unit = {}
 ) : ListAdapter<CleanWalkPost, PostAdapter.PostViewHolder>(PostDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostViewHolder {
@@ -43,7 +47,15 @@ class PostAdapter(
 
             val isParticipating = currentUserId != null && post.participantIds.contains(currentUserId)
             val participantCount = post.participantIds.size
-            binding.participantsCountTextView.text = context.getString(R.string.participants_format, participantCount)
+            val participantsText = if (isManagingOwnPosts) {
+                R.string.participants_short_format
+            } else {
+                R.string.participants_format
+            }
+            binding.participantsCountTextView.text = context.getString(participantsText, participantCount)
+            binding.joinButton.visibility = if (isManagingOwnPosts) View.GONE else View.VISIBLE
+            binding.editButton.visibility = if (isManagingOwnPosts) View.VISIBLE else View.GONE
+            binding.deleteButton.visibility = if (isManagingOwnPosts) View.VISIBLE else View.GONE
 
             if (isParticipating) {
                 binding.joinButton.text = context.getString(R.string.leave)
@@ -61,6 +73,12 @@ class PostAdapter(
 
             binding.joinButton.setOnClickListener {
                 onJoinClick(post)
+            }
+            binding.editButton.setOnClickListener {
+                onEditClick(post)
+            }
+            binding.deleteButton.setOnClickListener {
+                onDeleteClick(post)
             }
         }
     }

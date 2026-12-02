@@ -18,6 +18,7 @@ class CreatePostFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val postViewModel: PostViewModel by viewModels()
+    private var editingPostId: String? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -31,13 +32,34 @@ class CreatePostFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        editingPostId = arguments?.getString("postId")
+        editingPostId?.let { postId ->
+            val post = postViewModel.getPostForEditing(postId)
+            if (post == null) {
+                Toast.makeText(requireContext(), getString(R.string.post_not_editable), Toast.LENGTH_SHORT).show()
+                findNavController().popBackStack()
+                return
+            }
+            binding.titleEditText.setText(post.title)
+            binding.descriptionEditText.setText(post.description)
+            binding.locationEditText.setText(post.locationName)
+            binding.dateEditText.setText(post.date)
+            binding.createTitleTextView.setText(R.string.edit_clean_walk)
+            binding.publishButton.setText(R.string.save_changes)
+        }
+
         binding.publishButton.setOnClickListener {
             val title = binding.titleEditText.text.toString().trim()
             val description = binding.descriptionEditText.text.toString().trim()
             val location = binding.locationEditText.text.toString().trim()
             val date = binding.dateEditText.text.toString().trim()
 
-            postViewModel.createCleanWalk(title, description, location, date)
+            val postId = editingPostId
+            if (postId == null) {
+                postViewModel.createCleanWalk(title, description, location, date)
+            } else {
+                postViewModel.updateCleanWalk(postId, title, description, location, date)
+            }
         }
 
         postViewModel.createState.observe(viewLifecycleOwner) { resource ->
@@ -50,7 +72,12 @@ class CreatePostFragment : Fragment() {
                     binding.progressBar.visibility = View.GONE
                     binding.publishButton.isEnabled = true
                     postViewModel.clearState()
-                    Toast.makeText(requireContext(), getString(R.string.post_published), Toast.LENGTH_SHORT).show()
+                    val message = if (editingPostId == null) {
+                        R.string.post_published
+                    } else {
+                        R.string.post_updated
+                    }
+                    Toast.makeText(requireContext(), getString(message), Toast.LENGTH_SHORT).show()
                     findNavController().popBackStack()
                 }
                 is Resource.Error -> {
