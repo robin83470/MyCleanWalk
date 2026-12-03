@@ -1,5 +1,6 @@
 package com.example.mycleanwalk.ui.feed
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -43,16 +44,20 @@ class PostAdapter(
 
             val isParticipating = currentUserId != null && post.participantIds.contains(currentUserId)
             val participantCount = post.participantIds.size
-            binding.participantsCountTextView.text = context.getString(R.string.participants_format, participantCount)
+            val maxAttendees = post.maxAttendees
+
+            binding.participantsCountTextView.text = context.getString(R.string.participants_format, participantCount, maxAttendees)
+            binding.postProgressBar.max = maxAttendees
+            binding.postProgressBar.progress = participantCount
 
             if (isParticipating) {
-                binding.joinButton.text = context.getString(R.string.leave)
-                binding.joinButton.setBackgroundColor(ContextCompat.getColor(context, R.color.eco_amber_light))
-                binding.joinButton.setTextColor(ContextCompat.getColor(context, R.color.eco_amber))
+                binding.joinButton.text = context.getString(R.string.attending)
+                binding.joinButton.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.eco_mint))
+                binding.joinButton.setTextColor(ContextCompat.getColor(context, R.color.eco_green_dark))
             } else {
-                binding.joinButton.text = context.getString(R.string.join)
-                binding.joinButton.setBackgroundColor(ContextCompat.getColor(context, R.color.eco_green_container))
-                binding.joinButton.setTextColor(ContextCompat.getColor(context, R.color.eco_green_primary))
+                binding.joinButton.text = context.getString(R.string.attend)
+                binding.joinButton.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.eco_green_primary))
+                binding.joinButton.setTextColor(ContextCompat.getColor(context, R.color.white))
             }
 
             binding.root.setOnClickListener {

@@ -1,5 +1,6 @@
 package com.example.mycleanwalk.ui.post
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,6 +12,7 @@ import androidx.fragment.app.viewModels
 import com.example.mycleanwalk.R
 import com.example.mycleanwalk.data.model.CleanWalkPost
 import com.example.mycleanwalk.databinding.FragmentPostDetailBinding
+import com.google.android.material.chip.Chip
 
 class PostDetailFragment : Fragment() {
 
@@ -42,6 +44,22 @@ class PostDetailFragment : Fragment() {
         currentPost = postViewModel.getPostDetails(postId)
         bindPostData(currentPost)
 
+        binding.directionsButton.setOnClickListener {
+            val post = currentPost ?: return@setOnClickListener
+            val gmmIntentUri = android.net.Uri.parse("geo:${post.latitude},${post.longitude}?q=${android.net.Uri.encode(post.locationName)}")
+            val mapIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, gmmIntentUri)
+            mapIntent.setPackage("com.google.android.apps.maps")
+            try {
+                startActivity(mapIntent)
+            } catch (_: Exception) {
+                val browserIntent = android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://www.google.com/maps/search/?api=1&query=${post.latitude},${post.longitude}")
+                )
+                startActivity(browserIntent)
+            }
+        }
+
         binding.detailJoinButton.setOnClickListener {
             val updated = postViewModel.toggleParticipation(postId)
             if (updated != null) {
@@ -62,17 +80,50 @@ class PostDetailFragment : Fragment() {
         binding.detailLocationTextView.text = context.getString(R.string.location_format, post.locationName)
         binding.detailDateTextView.text = context.getString(R.string.date_format, post.date)
 
-        val isParticipating = (userId != null) && post.participantIds.contains(userId)
         val count = post.participantIds.size
+        val max = post.maxAttendees
+        binding.detailParticipantsTextView.text = context.getString(R.string.participants_detail_format, count, max)
+        binding.attendeesProgressBar.max = max
+        binding.attendeesProgressBar.progress = count
 
-        binding.detailParticipantsTextView.text = context.getString(R.string.participants_detail_format, count)
+        // Provided materials (Mint chips)
+        binding.providedChipsGroup.removeAllViews()
+        val provided = post.materialsProvided.ifEmpty { listOf("Bolsas de basura", "Guantes de protección") }
+        for (item in provided) {
+            val chip = Chip(context).apply {
+                text = "✓ $item"
+                setChipBackgroundColorResource(R.color.eco_mint)
+                setTextColor(ContextCompat.getColor(context, R.color.eco_green_dark))
+                isClickable = false
+                isCheckable = false
+            }
+            binding.providedChipsGroup.addView(chip)
+        }
+
+        // Required materials (Orange chips)
+        binding.requiredChipsGroup.removeAllViews()
+        val required = post.materialsRequired.ifEmpty { listOf("Agua en termo", "Gorra", "Protector solar") }
+        for (item in required) {
+            val chip = Chip(context).apply {
+                text = "🎒 $item"
+                setChipBackgroundColorResource(R.color.eco_amber_light)
+                setTextColor(ContextCompat.getColor(context, R.color.earth_orange))
+                isClickable = false
+                isCheckable = false
+            }
+            binding.requiredChipsGroup.addView(chip)
+        }
+
+        val isParticipating = (userId != null) && post.participantIds.contains(userId)
 
         if (isParticipating) {
             binding.detailJoinButton.text = context.getString(R.string.leave)
-            binding.detailJoinButton.setBackgroundColor(ContextCompat.getColor(context, R.color.eco_amber))
+            binding.detailJoinButton.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.eco_amber))
+            binding.detailJoinButton.setTextColor(ContextCompat.getColor(context, R.color.white))
         } else {
             binding.detailJoinButton.text = context.getString(R.string.join_clean_walk)
-            binding.detailJoinButton.setBackgroundColor(ContextCompat.getColor(context, R.color.eco_green_primary))
+            binding.detailJoinButton.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.eco_green_primary))
+            binding.detailJoinButton.setTextColor(ContextCompat.getColor(context, R.color.white))
         }
     }
 

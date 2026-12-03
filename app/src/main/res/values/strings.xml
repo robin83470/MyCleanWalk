@@ -1,6 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MyCleanWalk CDMX</string>
-    <string name="tagline">¡Juntos por una Ciudad de México más limpia y verde! 🇲🇽🌿</string>
+    <string name="app_name">EcoStep</string>
+    <string name="tagline">¡Paso a paso, limpiemos nuestro entorno! 🇲🇽🌿</string>
     <string name="login">Iniciar sesión</string>
     <string name="register">Registrarse</string>
     <string name="email">Correo electrónico</string>
@@ -9,7 +10,7 @@
     <string name="no_account">¿Aún no tienes cuenta? Regístrate aquí</string>
     <string name="already_account">¿Ya tienes cuenta? Inicia sesión</string>
     <string name="create_clean_walk">Organizar Clean Walk</string>
-    <string name="clean_walks_feed">Próximas Clean Walks en CDMX</string>
+    <string name="clean_walks_feed">Próximas Clean Walks</string>
     <string name="title">Título del evento</string>
     <string name="title_hint">Ej: Limpieza en Bosque de Chapultepec</string>
     <string name="description">Descripción e instrucciones</string>
@@ -20,24 +21,44 @@
     <string name="date_hint">Ej: Sábado 15 de Marzo - 10:00 AM</string>
     <string name="publish">Publicar evento</string>
     <string name="join">Unirme</string>
+    <string name="attend">Asistiré</string>
+    <string name="attending">Asistiendo ✓</string>
     <string name="leave">Cancelar asistencia</string>
     <string name="participants">participantes</string>
     <string name="organizer">Organizado por:</string>
     <string name="organizer_format">Organizado por %1$s</string>
     <string name="location_format">📍 %1$s</string>
     <string name="date_format">📅 %1$s</string>
-    <string name="participants_format">👥 %1$d participantes inscritos</string>
-    <string name="participants_detail_format">👥 %1$d personas asistirán a esta jornada</string>
-    <string name="welcome_user">¡Hola, %1$s! 🇲🇽</string>
-    <string name="welcome_default">¡Hola, Eco-Voluntario! 🇲🇽</string>
-    <string name="join_clean_walk">Unirme a esta Clean Walk</string>
+    <string name="participants_format">👥 %1$d / %2$d asistentes</string>
+    <string name="participants_detail_format">👥 %1$d de %2$d cupos ocupados</string>
+    <string name="welcome_user">¡Hola, %1$s! 🌿</string>
+    <string name="welcome_default">¡Hola, Eco-Voluntario! 🌿</string>
+    <string name="join_clean_walk">Asistiré a esta Clean Walk</string>
     <string name="logout">Cerrar sesión</string>
-    <string name="create_title">Crear una Clean Walk en CDMX</string>
+    <string name="create_title">Crear una Clean Walk</string>
     <string name="create_subtitle">Organiza una brigada de limpieza en tu parque o colonia</string>
     <string name="about_event">Acerca de esta Clean Walk</string>
     <string name="registered_participants">Participantes confirmados</string>
-    <string name="empty_feed">No hay Clean Walks programadas.\n¡Sé el primero en organizar una en CDMX!</string>
+    <string name="empty_feed">No hay Clean Walks programadas.\n¡Sé el primero en organizar una!</string>
     <string name="account_created">¡Cuenta creada con éxito!</string>
     <string name="post_published">¡Clean Walk publicada con éxito!</string>
     <string name="fill_all_fields">Por favor completa todos los campos.</string>
+
+    <!-- Bottom Navigation Labels -->
+    <string name="nav_map">Mapa</string>
+    <string name="nav_feed">Inicio</string>
+    <string name="nav_create">Crear</string>
+    <string name="nav_my_events">Mis eventos</string>
+    <string name="nav_profile">Perfil</string>
+
+    <!-- Profile & Event Details strings -->
+    <string name="profile_title">Mi Perfil Eco</string>
+    <string name="my_events_title">Mis Eventos EcoStep</string>
+    <string name="map_title">Mapa de Clean Walks</string>
+    <string name="stat_kg_label">Kg Recolectados</string>
+    <string name="stat_km_label">Km Recorridos</string>
+    <string name="stat_events_label">Eventos</string>
+    <string name="badges_header">Insignias y Logros</string>
+    <string name="materials_provided_header">Materiales incluidos (Organización):</string>
+    <string name="materials_required_header">Materiales a llevar (Voluntario):</string>
 </resources>

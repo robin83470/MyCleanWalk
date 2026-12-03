@@ -8,7 +8,7 @@
     <fragment
         android:id="@+id/loginFragment"
         android:name="com.example.mycleanwalk.ui.auth.LoginFragment"
-        android:label="Connexion"
+        android:label="Login"
         tools:layout="@layout/fragment_login">
         <action
             android:id="@+id/action_loginFragment_to_registerFragment"
@@ -23,7 +23,7 @@
     <fragment
         android:id="@+id/registerFragment"
         android:name="com.example.mycleanwalk.ui.auth.RegisterFragment"
-        android:label="Inscription"
+        android:label="Registro"
         tools:layout="@layout/fragment_register">
         <action
             android:id="@+id/action_registerFragment_to_feedFragment"
@@ -31,6 +31,12 @@
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
     </fragment>
+
+    <fragment
+        android:id="@+id/mapFragment"
+        android:name="com.example.mycleanwalk.ui.map.MapFragment"
+        android:label="Mapa EcoStep"
+        tools:layout="@layout/fragment_map" />
 
     <fragment
         android:id="@+id/feedFragment"
@@ -51,15 +57,33 @@
     </fragment>
 
     <fragment
+        android:id="@+id/myEventsFragment"
+        android:name="com.example.mycleanwalk.ui.myevents.MyEventsFragment"
+        android:label="Mis Eventos"
+        tools:layout="@layout/fragment_my_events" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.mycleanwalk.ui.profile.ProfileFragment"
+        android:label="Perfil"
+        tools:layout="@layout/fragment_profile" />
+
+    <fragment
         android:id="@+id/createPostFragment"
         android:name="com.example.mycleanwalk.ui.post.CreatePostFragment"
-        android:label="Nouvelle Clean Walk"
+        android:label="Nueva Clean Walk"
         tools:layout="@layout/fragment_create_post" />
+
+    <fragment
+        android:id="@+id/createReportFragment"
+        android:name="com.example.mycleanwalk.ui.reports.CreateReportFragment"
+        android:label="Reportar Zona"
+        tools:layout="@layout/fragment_create_report" />
 
     <fragment
         android:id="@+id/postDetailFragment"
         android:name="com.example.mycleanwalk.ui.post.PostDetailFragment"
-        android:label="Détail de la Clean Walk"
+        android:label="Detalle de Clean Walk"
         tools:layout="@layout/fragment_post_detail">
         <argument
             android:name="postId"

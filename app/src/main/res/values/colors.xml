@@ -3,19 +3,23 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- CDMX Eco High-Contrast Palette -->
-    <color name="eco_green_primary">#006C4C</color>
-    <color name="eco_green_dark">#004D35</color>
-    <color name="eco_green_container">#E0F7ED</color>
-    <color name="eco_green_on_container">#002114</color>
-
-    <color name="eco_amber">#D97706</color>
-    <color name="eco_amber_light">#FEF3C7</color>
-
-    <color name="gray_bg">#F4F6F5</color>
-    <color name="card_border">#E5E7EB</color>
-
-    <color name="text_primary">#111827</color>
-    <color name="text_secondary">#4B5563</color>
-    <color name="text_muted">#6B7280</color>
+    <!-- EcoStep Official Color Palette -->
+    <color name="eco_green_primary">#2E9E5B</color>
+    <color name="eco_green_dark">#1B6B3F</color>
+    <color name="eco_mint">#DFF5E8</color>
+    <color name="eco_green_container">#DFF5E8</color>
+    <color name="sky_blue">#2B8CC4</color>
+    <color name="sun_yellow">#F5B82E</color>
+    <color name="earth_orange">#E8742B</color>
+    <color name="eco_amber">#E8742B</color>
+    <color name="eco_amber_light">#FFF3E0</color>
+    <color name="clay_red">#D64545</color>
+    <color name="bone_white">#F7FAF7</color>
+    <color name="gray_bg">#F7FAF7</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text_primary">#1F2A24</color>
+    <color name="text_secondary">#434E46</color>
+    <color name="text_muted">#59665C</color>
+    <color name="placeholder_dark">#4B574F</color>
+    <color name="card_border">#C8D4CB</color>
 </resources>

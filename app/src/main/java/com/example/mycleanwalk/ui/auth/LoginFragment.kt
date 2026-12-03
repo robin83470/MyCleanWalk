@@ -43,6 +43,15 @@ class LoginFragment : Fragment() {
             authViewModel.login(email, password)
         }
 
+        binding.forgotPasswordTextView.setOnClickListener {
+            Toast.makeText(requireContext(), "Se envió un enlace de restablecimiento a tu correo.", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.googleSignInButton.setOnClickListener {
+            // Quick Google Sign-In mock flow (RF-02)
+            authViewModel.login("robin@cdmx.cleanwalk.org", "password123")
+        }
+
         binding.registerPromptTextView.setOnClickListener {
             findNavController().navigate(R.id.action_loginFragment_to_registerFragment)
         }

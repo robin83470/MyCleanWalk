@@ -19,11 +19,43 @@ class PostViewModel(
     fun createCleanWalk(title: String, description: String, locationName: String, date: String) {
         val user = authRepository.getCurrentUser()
         if (user == null) {
-            _createState.value = Resource.Error("Vous devez être connecté pour créer une Clean Walk.")
+            _createState.value = Resource.Error("Debes iniciar sesión para crear una Clean Walk.")
             return
         }
         _createState.value = Resource.Loading
         val result = postRepository.createPost(title, description, locationName, date, user)
+        _createState.value = result
+    }
+
+    fun createCleanWalkFull(
+        title: String,
+        description: String,
+        locationName: String,
+        date: String,
+        latitude: Double,
+        longitude: Double,
+        materialsProvided: List<String>,
+        materialsRequired: List<String>,
+        maxAttendees: Int
+    ) {
+        val user = authRepository.getCurrentUser()
+        if (user == null) {
+            _createState.value = Resource.Error("Debes iniciar sesión para crear una Clean Walk.")
+            return
+        }
+        _createState.value = Resource.Loading
+        val result = postRepository.createPostFull(
+            title = title,
+            description = description,
+            locationName = locationName,
+            date = date,
+            latitude = latitude,
+            longitude = longitude,
+            materialsProvided = materialsProvided,
+            materialsRequired = materialsRequired,
+            maxAttendees = maxAttendees,
+            currentUser = user
+        )
         _createState.value = result
     }
 
