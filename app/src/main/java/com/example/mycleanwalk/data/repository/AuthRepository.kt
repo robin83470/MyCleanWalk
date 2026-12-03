@@ -112,19 +112,7 @@ class AuthRepository private constructor(private val appContext: Context? = null
         } else if (pair != null) {
             Resource.Error("Contraseña incorrecta.")
         } else {
-            // Auto-register new user for smooth multi-account demo experience
-            val newUser = User(
-                id = UUID.randomUUID().toString(),
-                name = trimmedEmail.substringBefore("@").replace(".", " ").replaceFirstChar { if (it.isLowerCase()) it.titlecase(java.util.Locale.US) else it.toString() },
-                email = trimmedEmail,
-                username = trimmedEmail.substringBefore("@"),
-                city = "Ciudad de México",
-                badges = listOf("Primer Paso")
-            )
-            localUsers[normalizedEmail] = Pair(newUser, trimmedPass)
-            saveUserToPrefs(newUser, trimmedPass)
-            setCurrentUserSession(newUser)
-            Resource.Success(newUser)
+            Resource.Error("No existe una cuenta con ese correo electrónico.")
         }
     }
 

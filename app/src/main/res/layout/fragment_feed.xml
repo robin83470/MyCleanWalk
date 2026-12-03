@@ -92,6 +92,18 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/myCleanWalksButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/my_clean_walks"
+                android:textColor="@color/eco_green_primary"
+                app:cornerRadius="12dp" />
+
             <!-- Top Interactive Map Container showing event locations -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/feedMapCard"

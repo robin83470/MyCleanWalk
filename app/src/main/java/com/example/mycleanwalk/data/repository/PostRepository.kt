@@ -91,6 +91,12 @@ class PostRepository private constructor() {
         }
     }
 
+    fun getPostsForUser(userId: String): List<CleanWalkPost> {
+        return postsList.filter {
+            it.organizerId == userId || userId in it.participantIds
+        }
+    }
+
     fun createPost(
         title: String,
         description: String,
@@ -154,6 +160,67 @@ class PostRepository private constructor() {
         return Resource.Success(newPost)
     }
 
+    fun updatePost(
+        postId: String,
+        title: String,
+        description: String,
+        locationName: String,
+        date: String,
+        currentUser: User,
+        latitude: Double? = null,
+        longitude: Double? = null,
+        materialsProvided: List<String>? = null,
+        materialsRequired: List<String>? = null,
+        maxAttendees: Int? = null
+    ): Resource<CleanWalkPost> {
+        if (title.isBlank() || description.isBlank() || locationName.isBlank() || date.isBlank()) {
+            return Resource.Error("Todos los campos son obligatorios.")
+        }
+
+        val index = postsList.indexOfFirst { it.id == postId }
+        if (index == -1) {
+            return Resource.Error("Publicación no encontrada.")
+        }
+
+        val post = postsList[index]
+        if (post.organizerId != currentUser.id) {
+            return Resource.Error("Solo puedes modificar tus propias Clean Walks.")
+        }
+
+        val updatedPost = post.copy(
+            title = title.trim(),
+            description = description.trim(),
+            locationName = locationName.trim(),
+            date = date.trim(),
+            startAt = date.trim(),
+            latitude = latitude ?: post.latitude,
+            longitude = longitude ?: post.longitude,
+            geohash = GeohashUtils.encode(
+                latitude ?: post.latitude,
+                longitude ?: post.longitude
+            ),
+            materialsProvided = materialsProvided ?: post.materialsProvided,
+            materialsRequired = materialsRequired ?: post.materialsRequired,
+            maxAttendees = maxAttendees?.takeIf { it > 0 } ?: post.maxAttendees
+        )
+        postsList[index] = updatedPost
+        _postsLiveData.value = postsList.toList()
+        return Resource.Success(updatedPost)
+    }
+
+    fun deletePost(postId: String, currentUser: User): Resource<Unit> {
+        val post = postsList.find { it.id == postId }
+            ?: return Resource.Error("Publicación no encontrada.")
+
+        if (post.organizerId != currentUser.id) {
+            return Resource.Error("Solo puedes eliminar tus propias Clean Walks.")
+        }
+
+        postsList.remove(post)
+        _postsLiveData.value = postsList.toList()
+        return Resource.Success(Unit)
+    }
+
     fun toggleParticipation(postId: String, userId: String): Resource<CleanWalkPost> {
         val index = postsList.indexOfFirst { it.id == postId }
         if (index == -1) {
@@ -176,6 +243,25 @@ class PostRepository private constructor() {
         postsList[index] = updatedPost
         _postsLiveData.value = postsList.toList()
 
+        return Resource.Success(updatedPost)
+    }
+
+    fun cancelParticipation(postId: String, userId: String): Resource<CleanWalkPost> {
+        val index = postsList.indexOfFirst { it.id == postId }
+        if (index == -1) {
+            return Resource.Error("Publicación no encontrada.")
+        }
+
+        val post = postsList[index]
+        if (userId !in post.participantIds) {
+            return Resource.Error("No estás inscrito en esta Clean Walk.")
+        }
+
+        val updatedPost = post.copy(
+            participantIds = post.participantIds.filterNot { it == userId }
+        )
+        postsList[index] = updatedPost
+        _postsLiveData.value = postsList.toList()
         return Resource.Success(updatedPost)
     }
 

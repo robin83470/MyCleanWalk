@@ -22,6 +22,7 @@ class CreatePostFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val postViewModel: PostViewModel by viewModels()
+    private var editingPostId: String? = null
 
     private var currentLat = LocationUtils.DEFAULT_LAT
     private var currentLng = LocationUtils.DEFAULT_LNG
@@ -47,19 +48,21 @@ class CreatePostFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Request runtime permission or fetch current GPS location
-        if (!LocationUtils.hasLocationPermission(requireContext())) {
-            locationPermissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
+        editingPostId = arguments?.getString("postId")
+        if (editingPostId == null) {
+            if (!LocationUtils.hasLocationPermission(requireContext())) {
+                locationPermissionLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
                 )
-            )
-        } else {
-            updateGPSLocation()
-        }
+            } else {
+                updateGPSLocation()
+            }
 
-        binding.coordinatesTextView.text = LocationUtils.formatCoordinates(currentLat, currentLng)
+            binding.coordinatesTextView.text = LocationUtils.formatCoordinates(currentLat, currentLng)
+        }
 
         binding.useGpsButton.setOnClickListener {
             if (!LocationUtils.hasLocationPermission(requireContext())) {
@@ -88,6 +91,27 @@ class CreatePostFragment : Fragment() {
             picker.show(childFragmentManager, "LocationPickerBottomSheet")
         }
 
+        editingPostId?.let { postId ->
+            val post = postViewModel.getPostForEditing(postId)
+            if (post == null) {
+                Toast.makeText(requireContext(), getString(R.string.post_not_editable), Toast.LENGTH_SHORT).show()
+                findNavController().popBackStack()
+                return
+            }
+            binding.titleEditText.setText(post.title)
+            binding.descriptionEditText.setText(post.description)
+            binding.locationEditText.setText(post.locationName)
+            binding.dateEditText.setText(post.date)
+            currentLat = post.latitude
+            currentLng = post.longitude
+            binding.coordinatesTextView.text = LocationUtils.formatCoordinates(currentLat, currentLng)
+            binding.maxAttendeesEditText.setText(post.maxAttendees.toString())
+            binding.providedMaterialsEditText.setText(post.materialsProvided.joinToString(", "))
+            binding.requiredMaterialsEditText.setText(post.materialsRequired.joinToString(", "))
+            binding.createTitleTextView.setText(R.string.edit_clean_walk)
+            binding.publishButton.setText(R.string.save_changes)
+        }
+
         binding.publishButton.setOnClickListener {
             val title = binding.titleEditText.text.toString().trim()
             val description = binding.descriptionEditText.text.toString().trim()
@@ -101,17 +125,33 @@ class CreatePostFragment : Fragment() {
             val providedList = if (providedRaw.isNotBlank()) providedRaw.split(",").map { it.trim() } else listOf("Bolsas compostables", "Guantes de protección")
             val requiredList = if (requiredRaw.isNotBlank()) requiredRaw.split(",").map { it.trim() } else listOf("Botella de agua", "Gorra")
 
-            postViewModel.createCleanWalkFull(
-                title = title,
-                description = description,
-                locationName = location,
-                date = date,
-                latitude = currentLat,
-                longitude = currentLng,
-                materialsProvided = providedList,
-                materialsRequired = requiredList,
-                maxAttendees = maxAttendees
-            )
+            val postId = editingPostId
+            if (postId == null) {
+                postViewModel.createCleanWalkFull(
+                    title = title,
+                    description = description,
+                    locationName = location,
+                    date = date,
+                    latitude = currentLat,
+                    longitude = currentLng,
+                    materialsProvided = providedList,
+                    materialsRequired = requiredList,
+                    maxAttendees = maxAttendees
+                )
+            } else {
+                postViewModel.updateCleanWalk(
+                    postId = postId,
+                    title = title,
+                    description = description,
+                    locationName = location,
+                    date = date,
+                    latitude = currentLat,
+                    longitude = currentLng,
+                    materialsProvided = providedList,
+                    materialsRequired = requiredList,
+                    maxAttendees = maxAttendees
+                )
+            }
         }
 
         postViewModel.createState.observe(viewLifecycleOwner) { resource ->
@@ -124,7 +164,12 @@ class CreatePostFragment : Fragment() {
                     binding.progressBar.visibility = View.GONE
                     binding.publishButton.isEnabled = true
                     postViewModel.clearState()
-                    Toast.makeText(requireContext(), getString(R.string.post_published), Toast.LENGTH_SHORT).show()
+                    val message = if (editingPostId == null) {
+                        R.string.post_published
+                    } else {
+                        R.string.post_updated
+                    }
+                    Toast.makeText(requireContext(), getString(message), Toast.LENGTH_SHORT).show()
                     findNavController().popBackStack()
                 }
                 is Resource.Error -> {

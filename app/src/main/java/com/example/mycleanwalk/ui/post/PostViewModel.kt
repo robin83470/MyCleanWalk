@@ -59,6 +59,44 @@ class PostViewModel(
         _createState.value = result
     }
 
+    fun updateCleanWalk(
+        postId: String,
+        title: String,
+        description: String,
+        locationName: String,
+        date: String,
+        latitude: Double,
+        longitude: Double,
+        materialsProvided: List<String>,
+        materialsRequired: List<String>,
+        maxAttendees: Int
+    ) {
+        val user = authRepository.getCurrentUser()
+        if (user == null) {
+            _createState.value = Resource.Error("Vous devez être connecté pour modifier une Clean Walk.")
+            return
+        }
+        _createState.value = Resource.Loading
+        _createState.value = postRepository.updatePost(
+            postId = postId,
+            title = title,
+            description = description,
+            locationName = locationName,
+            date = date,
+            currentUser = user,
+            latitude = latitude,
+            longitude = longitude,
+            materialsProvided = materialsProvided,
+            materialsRequired = materialsRequired,
+            maxAttendees = maxAttendees
+        )
+    }
+
+    fun getPostForEditing(postId: String): CleanWalkPost? {
+        val user = authRepository.getCurrentUser() ?: return null
+        return postRepository.getPostById(postId)?.takeIf { it.organizerId == user.id }
+    }
+
     fun getPostDetails(postId: String): CleanWalkPost? {
         return postRepository.getPostById(postId)
     }

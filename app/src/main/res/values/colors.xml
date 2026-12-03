@@ -22,4 +22,6 @@
     <color name="text_muted">#59665C</color>
     <color name="placeholder_dark">#4B574F</color>
     <color name="card_border">#C8D4CB</color>
+    <color name="eco_green_on_container">#002114</color>
+    <color name="error">#B3261E</color>
 </resources>
