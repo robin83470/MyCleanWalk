@@ -2,11 +2,14 @@ package com.example.mycleanwalk.ui.post
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.map
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.mycleanwalk.data.model.CleanWalkPost
 import com.example.mycleanwalk.data.model.Resource
 import com.example.mycleanwalk.data.repository.AuthRepository
 import com.example.mycleanwalk.data.repository.PostRepository
+import kotlinx.coroutines.launch
 
 class PostViewModel(
     private val postRepository: PostRepository = PostRepository.getInstance(),
@@ -16,15 +19,33 @@ class PostViewModel(
     private val _createState = MutableLiveData<Resource<CleanWalkPost>?>()
     val createState: LiveData<Resource<CleanWalkPost>?> = _createState
 
-    fun createCleanWalk(title: String, description: String, locationName: String, date: String) {
+    fun createCleanWalk(
+        title: String,
+        description: String,
+        locationName: String,
+        date: String,
+        latitude: Double?,
+        longitude: Double?,
+        imageUri: String?
+    ) {
         val user = authRepository.getCurrentUser()
         if (user == null) {
             _createState.value = Resource.Error("Vous devez être connecté pour créer une Clean Walk.")
             return
         }
         _createState.value = Resource.Loading
-        val result = postRepository.createPost(title, description, locationName, date, user)
-        _createState.value = result
+        viewModelScope.launch {
+            _createState.value = postRepository.createPost(
+                title,
+                description,
+                locationName,
+                date,
+                user,
+                latitude,
+                longitude,
+                imageUri
+            )
+        }
     }
 
     fun updateCleanWalk(
@@ -32,7 +53,10 @@ class PostViewModel(
         title: String,
         description: String,
         locationName: String,
-        date: String
+        date: String,
+        latitude: Double?,
+        longitude: Double?,
+        imageUri: String?
     ) {
         val user = authRepository.getCurrentUser()
         if (user == null) {
@@ -40,29 +64,36 @@ class PostViewModel(
             return
         }
         _createState.value = Resource.Loading
-        _createState.value = postRepository.updatePost(
-            postId,
-            title,
-            description,
-            locationName,
-            date,
-            user
-        )
+        viewModelScope.launch {
+            _createState.value = postRepository.updatePost(
+                postId,
+                title,
+                description,
+                locationName,
+                date,
+                user,
+                latitude,
+                longitude,
+                imageUri
+            )
+        }
     }
 
-    fun getPostForEditing(postId: String): CleanWalkPost? {
-        val user = authRepository.getCurrentUser() ?: return null
-        return postRepository.getPostById(postId)?.takeIf { it.organizerId == user.id }
+    fun observePostForEditing(postId: String): LiveData<CleanWalkPost?> {
+        val user = authRepository.getCurrentUser() ?: return MutableLiveData(null)
+        return postRepository.observePostById(postId).map { post ->
+            post?.takeIf { it.organizerId == user.id }
+        }
     }
 
-    fun getPostDetails(postId: String): CleanWalkPost? {
-        return postRepository.getPostById(postId)
-    }
+    fun observePost(postId: String): LiveData<CleanWalkPost?> =
+        postRepository.observePostById(postId)
 
-    fun toggleParticipation(postId: String): CleanWalkPost? {
-        val user = authRepository.getCurrentUser() ?: return null
-        val result = postRepository.toggleParticipation(postId, user.id)
-        return if (result is Resource.Success) result.data else null
+    fun toggleParticipation(postId: String) {
+        val user = authRepository.getCurrentUser() ?: return
+        viewModelScope.launch {
+            postRepository.toggleParticipation(postId, user.id)
+        }
     }
 
     fun getCurrentUserId(): String? = authRepository.getCurrentUser()?.id

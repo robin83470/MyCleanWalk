@@ -21,6 +21,7 @@ class MyCleanWalksFragment : Fragment() {
 
     private val myCleanWalksViewModel: MyCleanWalksViewModel by viewModels()
     private lateinit var postAdapter: PostAdapter
+    private var successMessage: Int? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -50,19 +51,8 @@ class MyCleanWalksFragment : Fragment() {
                 )
             },
             onJoinClick = { post ->
-                when (val result = myCleanWalksViewModel.cancelParticipation(post.id)) {
-                    is Resource.Success -> Toast.makeText(
-                        requireContext(),
-                        getString(R.string.attendance_cancelled),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    is Resource.Error -> Toast.makeText(
-                        requireContext(),
-                        result.message,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    Resource.Loading -> Unit
-                }
+                successMessage = R.string.attendance_cancelled
+                myCleanWalksViewModel.cancelParticipation(post.id)
             },
             isMyCleanWalksList = true,
             onEditClick = { post ->
@@ -81,6 +71,24 @@ class MyCleanWalksFragment : Fragment() {
             binding.myPostsRecyclerView.visibility = if (isEmpty) View.GONE else View.VISIBLE
             postAdapter.submitList(posts)
         }
+
+        myCleanWalksViewModel.operationResult.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is Resource.Success<*> -> {
+                    successMessage?.let { message ->
+                        Toast.makeText(requireContext(), getString(message), Toast.LENGTH_SHORT).show()
+                    }
+                    successMessage = null
+                    myCleanWalksViewModel.clearOperationResult()
+                }
+                is Resource.Error -> {
+                    successMessage = null
+                    Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                    myCleanWalksViewModel.clearOperationResult()
+                }
+                Resource.Loading, null -> Unit
+            }
+        }
     }
 
     private fun confirmDelete(postId: String) {
@@ -89,19 +97,8 @@ class MyCleanWalksFragment : Fragment() {
             .setMessage(R.string.delete_clean_walk_confirmation)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
-                when (val result = myCleanWalksViewModel.deletePost(postId)) {
-                    is Resource.Success -> Toast.makeText(
-                        requireContext(),
-                        getString(R.string.post_deleted),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    is Resource.Error -> Toast.makeText(
-                        requireContext(),
-                        result.message,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    Resource.Loading -> Unit
-                }
+                successMessage = R.string.post_deleted
+                myCleanWalksViewModel.deletePost(postId)
             }
             .show()
     }

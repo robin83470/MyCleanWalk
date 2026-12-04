@@ -1,73 +1,51 @@
 package com.example.mycleanwalk.data.repository
 
+import android.content.Context
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.map
+import com.example.mycleanwalk.data.local.AppDatabase
+import com.example.mycleanwalk.data.local.CleanWalkDao
+import com.example.mycleanwalk.data.local.CleanWalkEntity
+import com.example.mycleanwalk.data.local.toEntity
+import com.example.mycleanwalk.data.local.toPost
 import com.example.mycleanwalk.data.model.CleanWalkPost
 import com.example.mycleanwalk.data.model.Resource
 import com.example.mycleanwalk.data.model.User
+import com.example.mycleanwalk.data.remote.CleanWalkSyncScheduler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.util.UUID
 
-class PostRepository private constructor() {
+class PostRepository internal constructor(
+    private val dao: CleanWalkDao,
+    private val appContext: Context? = null
+) {
 
-    private val postsList = mutableListOf<CleanWalkPost>()
-    private val _postsLiveData = MutableLiveData<List<CleanWalkPost>>()
-    val postsLiveData: LiveData<List<CleanWalkPost>> = _postsLiveData
+    val postsLiveData: LiveData<List<CleanWalkPost>> =
+        dao.getAllPosts().map { posts -> posts.map(CleanWalkEntity::toPost) }
 
-    init {
-        // Sample Clean Walks in Mexico City (CDMX)
-        val samplePost1 = CleanWalkPost(
-            id = UUID.randomUUID().toString(),
-            title = "Limpieza en Bosque de Chapultepec",
-            description = "¡Únete a nuestra brigada eco-ciudadana! Nos reuniremos cerca del Lago Mayor para recolectar plásticos y residuos. Trae tus guantes y gorra.",
-            locationName = "Chapultepec 1ª Secc, Miguel Hidalgo, CDMX",
-            date = "Sábado 15 de Marzo - 09:30 AM",
-            organizerId = "admin_1",
-            organizerName = "EcoVoluntarios CDMX",
-            participantIds = listOf("admin_1", "user_valeria", "user_carlos")
-        )
+    suspend fun getPostById(postId: String): CleanWalkPost? =
+        dao.getPostById(postId)?.takeUnless { it.isDeleted }?.toPost()
 
-        val samplePost2 = CleanWalkPost(
-            id = UUID.randomUUID().toString(),
-            title = "Clean Walk Parque México y Condesa",
-            description = "Jornada de recolección de colillas de cigarro y botellas en el Parque México. ¡Ayúdanos a mantener limpia la colonia!",
-            locationName = "Parque México, La Condesa, Cuauhtémoc",
-            date = "Domingo 23 de Marzo - 10:00 AM",
-            organizerId = "admin_2",
-            organizerName = "Robin (Exchange CDMX)",
-            participantIds = listOf("admin_2", "user_mateo")
-        )
+    fun observePostById(postId: String): LiveData<CleanWalkPost?> =
+        dao.observePostById(postId).map { it?.toPost() }
 
-        val samplePost3 = CleanWalkPost(
-            id = UUID.randomUUID().toString(),
-            title = "Limpieza en los Canales de Xochimilco",
-            description = "Jornada especial ecológica para retirar residuos plásticos en los canales tradicionales. ¡Protejamos la fauna de las chinampas!",
-            locationName = "Embarcadero Cuemanco, Xochimilco, CDMX",
-            date = "Sábado 29 de Marzo - 08:30 AM",
-            organizerId = "admin_3",
-            organizerName = "Colectivo Xochimilco Verde",
-            participantIds = listOf("admin_3", "user_sofia", "user_lucas", "user_diego")
-        )
-
-        postsList.addAll(listOf(samplePost1, samplePost2, samplePost3))
-        _postsLiveData.value = postsList.toList()
-    }
-
-    fun getPostById(postId: String): CleanWalkPost? {
-        return postsList.find { it.id == postId }
-    }
-
-    fun getPostsForUser(userId: String): List<CleanWalkPost> {
-        return postsList.filter {
+    fun getPostsForUser(userId: String): List<CleanWalkPost> =
+        postsLiveData.value.orEmpty().filter {
             it.organizerId == userId || userId in it.participantIds
         }
-    }
 
-    fun createPost(
+    suspend fun createPost(
         title: String,
         description: String,
         locationName: String,
         date: String,
-        currentUser: User
+        currentUser: User,
+        latitude: Double? = null,
+        longitude: Double? = null,
+        imageUri: String? = null
     ): Resource<CleanWalkPost> {
         if (title.isBlank() || description.isBlank() || locationName.isBlank() || date.isBlank()) {
             return Resource.Error("Todos los campos son obligatorios.")
@@ -78,35 +56,38 @@ class PostRepository private constructor() {
             title = title.trim(),
             description = description.trim(),
             locationName = locationName.trim(),
+            latitude = latitude,
+            longitude = longitude,
             date = date.trim(),
             organizerId = currentUser.id,
             organizerName = currentUser.name,
-            participantIds = listOf(currentUser.id)
+            participantIds = listOf(currentUser.id),
+            imageUri = imageUri
         )
-
-        postsList.add(0, newPost)
-        _postsLiveData.value = postsList.toList()
+        dao.insertPost(newPost.toEntity())
+        scheduleSync()
         return Resource.Success(newPost)
     }
 
-    fun updatePost(
+    suspend fun updatePost(
         postId: String,
         title: String,
         description: String,
         locationName: String,
         date: String,
-        currentUser: User
+        currentUser: User,
+        latitude: Double? = null,
+        longitude: Double? = null,
+        imageUri: String? = null
     ): Resource<CleanWalkPost> {
         if (title.isBlank() || description.isBlank() || locationName.isBlank() || date.isBlank()) {
             return Resource.Error("Todos los campos son obligatorios.")
         }
 
-        val index = postsList.indexOfFirst { it.id == postId }
-        if (index == -1) {
-            return Resource.Error("Publicación no encontrada.")
-        }
-
-        val post = postsList[index]
+        val entity = dao.getPostById(postId)
+            ?.takeUnless { it.isDeleted }
+            ?: return Resource.Error("Publicación no encontrada.")
+        val post = entity.toPost()
         if (post.organizerId != currentUser.id) {
             return Resource.Error("Solo puedes modificar tus propias Clean Walks.")
         }
@@ -115,55 +96,56 @@ class PostRepository private constructor() {
             title = title.trim(),
             description = description.trim(),
             locationName = locationName.trim(),
-            date = date.trim()
+            latitude = latitude ?: post.latitude,
+            longitude = longitude ?: post.longitude,
+            date = date.trim(),
+            imageUri = imageUri ?: post.imageUri
         )
-        postsList[index] = updatedPost
-        _postsLiveData.value = postsList.toList()
+        dao.updatePost(updatedPost.toEntity())
+        scheduleSync()
         return Resource.Success(updatedPost)
     }
 
-    fun deletePost(postId: String, currentUser: User): Resource<Unit> {
-        val post = postsList.find { it.id == postId }
+    suspend fun deletePost(postId: String, currentUser: User): Resource<Unit> {
+        val post = dao.getPostById(postId)
+            ?.takeUnless { it.isDeleted }
             ?: return Resource.Error("Publicación no encontrada.")
-
         if (post.organizerId != currentUser.id) {
             return Resource.Error("Solo puedes eliminar tus propias Clean Walks.")
         }
 
-        postsList.remove(post)
-        _postsLiveData.value = postsList.toList()
+        if (post.isSynced) {
+            dao.markPostDeleted(postId)
+            scheduleSync()
+        } else {
+            dao.deletePost(postId)
+        }
         return Resource.Success(Unit)
     }
 
-    fun toggleParticipation(postId: String, userId: String): Resource<CleanWalkPost> {
-        val index = postsList.indexOfFirst { it.id == postId }
-        if (index == -1) {
-            return Resource.Error("Publicación no encontrada.")
-        }
-
-        val post = postsList[index]
-        val currentParticipants = post.participantIds.toMutableList()
-
-        if (currentParticipants.contains(userId)) {
-            currentParticipants.remove(userId)
+    suspend fun toggleParticipation(postId: String, userId: String): Resource<CleanWalkPost> {
+        val entity = dao.getPostById(postId)
+            ?.takeUnless { it.isDeleted }
+            ?: return Resource.Error("Publicación no encontrada.")
+        val post = entity.toPost()
+        val participantIds = post.participantIds.toMutableList()
+        if (userId in participantIds) {
+            participantIds.remove(userId)
         } else {
-            currentParticipants.add(userId)
+            participantIds.add(userId)
         }
 
-        val updatedPost = post.copy(participantIds = currentParticipants)
-        postsList[index] = updatedPost
-        _postsLiveData.value = postsList.toList()
-
+        val updatedPost = post.copy(participantIds = participantIds)
+        dao.updatePost(updatedPost.toEntity())
+        scheduleSync()
         return Resource.Success(updatedPost)
     }
 
-    fun cancelParticipation(postId: String, userId: String): Resource<CleanWalkPost> {
-        val index = postsList.indexOfFirst { it.id == postId }
-        if (index == -1) {
-            return Resource.Error("Publicación no encontrada.")
-        }
-
-        val post = postsList[index]
+    suspend fun cancelParticipation(postId: String, userId: String): Resource<CleanWalkPost> {
+        val entity = dao.getPostById(postId)
+            ?.takeUnless { it.isDeleted }
+            ?: return Resource.Error("Publicación no encontrada.")
+        val post = entity.toPost()
         if (userId !in post.participantIds) {
             return Resource.Error("No estás inscrito en esta Clean Walk.")
         }
@@ -171,19 +153,84 @@ class PostRepository private constructor() {
         val updatedPost = post.copy(
             participantIds = post.participantIds.filterNot { it == userId }
         )
-        postsList[index] = updatedPost
-        _postsLiveData.value = postsList.toList()
+        dao.updatePost(updatedPost.toEntity())
+        scheduleSync()
         return Resource.Success(updatedPost)
+    }
+
+    private fun scheduleSync() {
+        appContext?.let(CleanWalkSyncScheduler::schedule)
     }
 
     companion object {
         @Volatile
         private var INSTANCE: PostRepository? = null
 
-        fun getInstance(): PostRepository {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: PostRepository().also { INSTANCE = it }
+        fun initialize(context: Context) {
+            if (INSTANCE == null) {
+                synchronized(this) {
+                    if (INSTANCE == null) {
+                        val repository = PostRepository(
+                            AppDatabase.getInstance(context).cleanWalkDao(),
+                            context.applicationContext
+                        )
+                        INSTANCE = repository
+                        repository.initializeLocalPosts()
+                    }
+                }
             }
         }
+
+        fun getInstance(): PostRepository =
+            checkNotNull(INSTANCE) { "PostRepository must be initialized by the application." }
+
+        private fun PostRepository.initializeLocalPosts() {
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                if (com.example.mycleanwalk.data.remote.SupabaseClientProvider.isConfigured) {
+                    dao.deleteSamplePosts()
+                } else if (dao.getPostCount() == 0) {
+                    dao.insertPosts(samplePosts())
+                }
+            }
+        }
+
+        private fun samplePosts() = listOf(
+            CleanWalkPost(
+                id = "sample-chapultepec",
+                title = "Limpieza en Bosque de Chapultepec",
+                description = "¡Únete a nuestra brigada eco-ciudadana! Nos reuniremos cerca del Lago Mayor para recolectar plásticos y residuos. Trae tus guantes y gorra.",
+                locationName = "Chapultepec 1ª Secc, Miguel Hidalgo, CDMX",
+                latitude = 19.4204,
+                longitude = -99.1822,
+                date = "Sábado 15 de Marzo - 09:30 AM",
+                organizerId = "admin_1",
+                organizerName = "EcoVoluntarios CDMX",
+                participantIds = listOf("admin_1", "user_valeria", "user_carlos")
+            ).toEntity().copy(isSynced = true),
+            CleanWalkPost(
+                id = "sample-parque-mexico",
+                title = "Clean Walk Parque México y Condesa",
+                description = "Jornada de recolección de colillas de cigarro y botellas en el Parque México. ¡Ayúdanos a mantener limpia la colonia!",
+                locationName = "Parque México, La Condesa, Cuauhtémoc",
+                latitude = 19.4124,
+                longitude = -99.1691,
+                date = "Domingo 23 de Marzo - 10:00 AM",
+                organizerId = "admin_2",
+                organizerName = "Robin Eco",
+                participantIds = listOf("admin_2", "user_mateo")
+            ).toEntity().copy(isSynced = true),
+            CleanWalkPost(
+                id = "sample-xochimilco",
+                title = "Limpieza en los Canales de Xochimilco",
+                description = "Jornada especial ecológica para retirar residuos plásticos en los canales tradicionales. ¡Protejamos la fauna de las chinampas!",
+                locationName = "Embarcadero Cuemanco, Xochimilco, CDMX",
+                latitude = 19.2818,
+                longitude = -99.1023,
+                date = "Sábado 29 de Marzo - 08:30 AM",
+                organizerId = "admin_3",
+                organizerName = "Colectivo Xochimilco Verde",
+                participantIds = listOf("admin_3", "user_sofia", "user_lucas", "user_diego")
+            ).toEntity().copy(isSynced = true)
+        )
     }
 }

@@ -44,6 +44,8 @@ class PostAdapter(
             binding.descriptionTextView.text = post.description
             binding.locationTextView.text = context.getString(R.string.location_format, post.locationName)
             binding.dateTextView.text = context.getString(R.string.date_format, post.date)
+            binding.syncStatusTextView.visibility =
+                if (post.isSynced) View.GONE else View.VISIBLE
 
             val isParticipating = currentUserId != null && post.participantIds.contains(currentUserId)
             val isOwnedByCurrentUser = currentUserId != null && post.organizerId == currentUserId

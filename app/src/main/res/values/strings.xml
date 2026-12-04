@@ -55,4 +55,29 @@
     <string name="post_not_editable">No puedes modificar esta Clean Walk.</string>
     <string name="participants_short_format">👥 %1$d participantes</string>
     <string name="attendance_cancelled">Has cancelado tu asistencia a esta Clean Walk.</string>
+
+    <string name="nav_home">Inicio</string>
+    <string name="nav_my_walks">Mis Walks</string>
+    <string name="nav_create">Crear</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="profile_title">Mi Perfil Eco</string>
+    <string name="bio">Biografía / Acerca de mí</string>
+    <string name="bio_hint">Escribe una breve presentación sobre ti…</string>
+    <string name="save_profile">Guardar Perfil</string>
+    <string name="profile_updated">Perfil actualizado correctamente.</string>
+    <string name="impact_title">Mi Impacto en CDMX</string>
+    <string name="clean_walks_organized">Clean Walks organizadas</string>
+    <string name="clean_walks_joined">Clean Walks asistidas</string>
+
+    <string name="take_photo">📷 Tomar Foto de Evidencia (Caméra)</string>
+    <string name="get_gps_location">📍 Usar Mi Ubicación GPS</string>
+    <string name="gps_coordinates_format">Coordenadas GPS: %1$.4f, %2$.4f</string>
+    <string name="location_permission_needed">Se necesita permiso de ubicación para obtener coordenadas GPS.</string>
+    <string name="camera_permission_needed">Se necesita permiso de cámara para tomar fotos de evidencia.</string>
+    <string name="location_services_disabled">Activa los servicios de ubicación e inténtalo de nuevo.</string>
+    <string name="location_waiting">Buscando ubicación GPS…</string>
+    <string name="photo_storage_failed">No se pudo preparar el almacenamiento para la foto.</string>
+    <string name="camera_app_unavailable">No hay una aplicación de cámara disponible para tomar la foto.</string>
+    <string name="post_not_found">Clean Walk no encontrada.</string>
+    <string name="sync_pending">Pendiente de sincronización</string>
 </resources>

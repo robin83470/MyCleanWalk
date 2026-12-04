@@ -3,9 +3,11 @@ package com.example.mycleanwalk.ui.auth
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.mycleanwalk.data.model.Resource
 import com.example.mycleanwalk.data.model.User
 import com.example.mycleanwalk.data.repository.AuthRepository
+import kotlinx.coroutines.launch
 
 class AuthViewModel(
     private val authRepository: AuthRepository = AuthRepository.getInstance()
@@ -23,26 +25,33 @@ class AuthViewModel(
 
     fun login(email: String, pass: String) {
         _authState.value = Resource.Loading
-        val result = authRepository.login(email, pass)
-        _authState.value = result
-        if (result is Resource.Success) {
-            _currentUser.value = result.data
+        viewModelScope.launch {
+            val result = authRepository.login(email, pass)
+            _authState.value = result
+            if (result is Resource.Success) {
+                _currentUser.value = result.data
+            }
         }
     }
 
     fun register(name: String, email: String, pass: String) {
         _authState.value = Resource.Loading
-        val result = authRepository.register(name, email, pass)
-        _authState.value = result
-        if (result is Resource.Success) {
-            _currentUser.value = result.data
+        viewModelScope.launch {
+            val result = authRepository.register(name, email, pass)
+            _authState.value = result
+            if (result is Resource.Success) {
+                _currentUser.value = result.data
+            }
         }
     }
 
-    fun logout() {
-        authRepository.logout()
-        _currentUser.value = null
-        _authState.value = null
+    fun logout(onComplete: () -> Unit = {}) {
+        viewModelScope.launch {
+            authRepository.logout()
+            _currentUser.value = null
+            _authState.value = null
+            onComplete()
+        }
     }
 
     fun clearState() {

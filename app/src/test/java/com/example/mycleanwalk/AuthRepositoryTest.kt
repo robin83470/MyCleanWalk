@@ -3,6 +3,7 @@ package com.example.mycleanwalk
 import com.example.mycleanwalk.data.model.Resource
 import com.example.mycleanwalk.data.repository.AuthRepository
 import java.util.UUID
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -15,17 +16,17 @@ class AuthRepositoryTest {
     private val repository = AuthRepository.getInstance()
 
     @Before
-    fun logOutBeforeTest() {
+    fun logOutBeforeTest() = runBlocking {
         repository.logout()
     }
 
     @After
-    fun logOutAfterTest() {
+    fun logOutAfterTest() = runBlocking {
         repository.logout()
     }
 
     @Test
-    fun registerCreatesUserAndRejectsDuplicateEmail() {
+    fun registerCreatesUserAndRejectsDuplicateEmail() = runBlocking {
         val email = uniqueEmail()
 
         val result = repository.register("  Ana Lopez  ", email, "safe-password")
@@ -40,7 +41,7 @@ class AuthRepositoryTest {
     }
 
     @Test
-    fun loginAcceptsRegisteredCredentialsAndLogoutClearsSession() {
+    fun loginAcceptsRegisteredCredentialsAndLogoutClearsSession() = runBlocking {
         val email = uniqueEmail()
         val registeredUser = (repository.register("Ana Lopez", email, "safe-password") as Resource.Success).data
         repository.logout()
@@ -56,7 +57,7 @@ class AuthRepositoryTest {
     }
 
     @Test
-    fun loginAndRegistrationRejectBlankRequiredFields() {
+    fun loginAndRegistrationRejectBlankRequiredFields() = runBlocking {
         assertTrue(repository.login("", "password") is Resource.Error)
         assertTrue(repository.login("user@example.test", " ") is Resource.Error)
         assertTrue(repository.register("", uniqueEmail(), "password") is Resource.Error)
@@ -66,7 +67,7 @@ class AuthRepositoryTest {
     }
 
     @Test
-    fun loginRejectsUnknownEmail() {
+    fun loginRejectsUnknownEmail() = runBlocking {
         assertTrue(repository.login(uniqueEmail(), "password") is Resource.Error)
         assertNull(repository.getCurrentUser())
     }

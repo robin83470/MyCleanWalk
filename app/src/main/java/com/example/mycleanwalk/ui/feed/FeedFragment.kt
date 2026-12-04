@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -41,7 +40,7 @@ class FeedFragment : Fragment() {
         postAdapter = PostAdapter(
             currentUserId = currentUser?.id,
             onItemClick = { post ->
-                val bundle = bundleOf("postId" to post.id)
+                val bundle = Bundle().apply { putString("postId", post.id) }
                 findNavController().navigate(R.id.action_feedFragment_to_postDetailFragment, bundle)
             },
             onJoinClick = { post ->
@@ -66,13 +65,10 @@ class FeedFragment : Fragment() {
             findNavController().navigate(R.id.action_feedFragment_to_createPostFragment)
         }
 
-        binding.myCleanWalksButton.setOnClickListener {
-            findNavController().navigate(R.id.action_feedFragment_to_myCleanWalksFragment)
-        }
-
         binding.logoutImageView.setOnClickListener {
-            feedViewModel.logout()
-            findNavController().navigate(R.id.action_feedFragment_to_loginFragment)
+            feedViewModel.logout {
+                findNavController().navigate(R.id.action_feedFragment_to_loginFragment)
+            }
         }
     }
 
